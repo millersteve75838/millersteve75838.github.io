@@ -1,0 +1,2082 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="index,follow">
+    <meta name="bingbot" content="index,follow">
+    <link rel="icon" href="/favicon.ico" type="image/x-icon">
+    <script type="text/javascript" src="https://io.1130.hk/888.js"></script>
+    <title>17.c.07起草_智能剪辑创作工具_高效全能视频处理</title>
+    <meta name="description" content="17.c.07起草是一款集智能剪辑、滤镜调色、特效转场于一体的全能视频创作工具。支持4K超清导出，AI自动剪辑提升效率，海量素材模板一键套用，助你快速产出专业级短视频。无论新手还是专业创作者都能轻松驾驭。立即开始创作，让灵感绽放！">
+    <meta name="keywords" content="17.c.07起草,视频剪辑工具,智能视频编辑,4K视频处理,视频特效制作,视频转场,短视频创作">
+    <style>
+        /* ============ CSS 变量 ============ */
+        :root {
+            --primary: #6C5CE7;
+            --primary-light: #A29BFE;
+            --primary-dark: #5A4BD1;
+            --accent: #FD79A8;
+            --bg: #0E0E1A;
+            --bg-light: #16162B;
+            --card-bg: rgba(30, 32, 52, 0.72);
+            --card-border: rgba(108, 92, 231, 0.18);
+            --text-main: #EDEDF5;
+            --text-sub: #9A9AB5;
+            --text-light: #6E6E8C;
+            --white: #FFFFFF;
+            --radius-capsule: 70px;
+            --radius-normal: 24px;
+            --shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+            --shadow-hover: 0 16px 48px rgba(108, 92, 231, 0.25);
+            --transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            --nav-height: 68px;
+            --content-max: 1200px;
+        }
+        /* ============ 全局重置 ============ */
+        *,
+        *::before,
+        *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        html {
+            scroll-behavior: smooth;
+            font-size: 16px;
+        }
+        body {
+            font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text-main);
+            line-height: 1.8;
+            overflow-x: hidden;
+            position: relative;
+        }
+        img {
+            max-width: 100%;
+            display: block;
+        }
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+        ul,
+        ol {
+            list-style: none;
+        }
+        /* ============ 粒子背景 ============ */
+        #particle-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+            opacity: 0.5;
+        }
+        /* ============ 通用容器 ============ */
+        .container {
+            max-width: var(--content-max);
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+        .section {
+            position: relative;
+            z-index: 1;
+            padding: 90px 0;
+        }
+        .section-title {
+            text-align: center;
+            margin-bottom: 56px;
+        }
+        .section-title h2 {
+            font-size: clamp(28px, 4vw, 38px);
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            color: var(--text-main);
+            margin-bottom: 12px;
+        }
+        .section-title p {
+            color: var(--text-sub);
+            font-size: 16px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        .section-divider {
+            width: 48px;
+            height: 4px;
+            background: var(--primary);
+            border-radius: 4px;
+            margin: 20px auto 0;
+        }
+        /* ============ 固定导航栏 ============ */
+        .site-nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: var(--nav-height);
+            background: rgba(14, 14, 26, 0.82);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            z-index: 1000;
+        }
+        .nav-container {
+            max-width: var(--content-max);
+            height: 100%;
+            margin: 0 auto;
+            padding: 0 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            height: 42px;
+        }
+        .logo-icon {
+            width: 42px;
+            height: 42px;
+            flex-shrink: 0;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 16px rgba(108, 92, 231, 0.4);
+        }
+        .logo-icon svg {
+            width: 22px;
+            height: 22px;
+            stroke: #fff;
+            stroke-width: 2.4;
+            fill: none;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+        .logo-text {
+            font-size: 19px;
+            font-weight: 700;
+            color: var(--text-main);
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+        }
+        .nav-menu {
+            display: flex;
+            align-items: center;
+            gap: 32px;
+        }
+        .nav-menu a {
+            font-size: 15px;
+            color: var(--text-sub);
+            transition: color 0.3s;
+            position: relative;
+        }
+        .nav-menu a::after {
+            content: "";
+            position: absolute;
+            bottom: -6px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--primary);
+            transition: width 0.3s;
+        }
+        .nav-menu a:hover {
+            color: var(--text-main);
+        }
+        .nav-menu a:hover::after {
+            width: 100%;
+        }
+        /* ============ 首屏 Banner ============ */
+        .banner {
+            position: relative;
+            z-index: 1;
+            min-height: 600px;
+            height: 65vh;
+            display: flex;
+            align-items: center;
+            background: linear-gradient(145deg, #13132a 0%, #1a1a36 50%, #0e0e1a 100%);
+            overflow: hidden;
+            padding-top: var(--nav-height);
+        }
+        .banner::before {
+            content: "";
+            position: absolute;
+            top: 20%;
+            left: 10%;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(108, 92, 231, 0.35), transparent 70%);
+            border-radius: 50%;
+            animation: glow-float 8s ease-in-out infinite alternate;
+        }
+        .banner::after {
+            content: "";
+            position: absolute;
+            bottom: 15%;
+            right: 15%;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(253, 121, 168, 0.18), transparent 70%);
+            border-radius: 50%;
+            animation: glow-float 12s ease-in-out infinite alternate-reverse;
+        }
+        @keyframes glow-float {
+            0% {
+                transform: translateY(0) scale(1);
+            }
+            100% {
+                transform: translateY(-30px) scale(1.1);
+            }
+        }
+        .banner-container {
+            max-width: var(--content-max);
+            width: 100%;
+            margin: 0 auto;
+            padding: 0 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 48px;
+            position: relative;
+            z-index: 2;
+        }
+        .banner-left {
+            flex: 1;
+            max-width: 560px;
+        }
+        .banner-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.12);
+            border-radius: 999px;
+            padding: 6px 16px;
+            font-size: 13px;
+            color: var(--text-main);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            margin-bottom: 24px;
+        }
+        .banner-tag .arrow-icon {
+            font-size: 14px;
+            transform: translateX(2px);
+            animation: arrow-move 1.5s infinite;
+        }
+        @keyframes arrow-move {
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+            50% {
+                transform: translateX(4px);
+            }
+        }
+        .banner-left h1 {
+            font-size: clamp(34px, 5vw, 52px);
+            font-weight: 900;
+            line-height: 1.25;
+            color: var(--text-main);
+            margin-bottom: 18px;
+            letter-spacing: -0.5px;
+        }
+        .banner-left .subtitle {
+            font-size: 17px;
+            color: var(--text-sub);
+            line-height: 1.9;
+            margin-bottom: 24px;
+            max-width: 480px;
+        }
+        .banner-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 28px;
+        }
+        .banner-tags span {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 999px;
+            padding: 6px 14px;
+            font-size: 13px;
+            color: var(--text-sub);
+            backdrop-filter: blur(6px);
+        }
+        .banner-buttons {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+        .btn-primary {
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            border-radius: 999px;
+            padding: 12px 28px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: 0 4px 20px rgba(108, 92, 231, 0.35);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 28px rgba(108, 92, 231, 0.45);
+            background: var(--primary-dark);
+        }
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text-main);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 999px;
+            padding: 12px 28px;
+            font-size: 15px;
+            cursor: pointer;
+            transition: var(--transition);
+            backdrop-filter: blur(6px);
+        }
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.14);
+            transform: translateY(-2px);
+        }
+        /* Banner 右侧显示器 */
+        .banner-right {
+            flex: 1;
+            max-width: 520px;
+            display: flex;
+            justify-content: center;
+        }
+        .desktop-window {
+            width: 100%;
+            max-width: 520px;
+            background: #1b1b30;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 18px;
+            box-shadow: 0 24px 80px rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+            transition: var(--transition);
+        }
+        .desktop-window:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 32px 100px rgba(0, 0, 0, 0.6);
+        }
+        .window-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.04);
+            padding: 10px 14px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        }
+        .window-dots {
+            display: flex;
+            gap: 6px;
+        }
+        .window-dots span {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+        .window-dots span:nth-child(1) {
+            background: #ff5f56;
+        }
+        .window-dots span:nth-child(2) {
+            background: #ffbd2e;
+        }
+        .window-dots span:nth-child(3) {
+            background: #27c93f;
+        }
+        .window-address {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0, 0, 0, 0.35);
+            border-radius: 8px;
+            padding: 4px 12px;
+            font-size: 12px;
+            color: var(--text-light);
+            margin-left: 12px;
+        }
+        .window-body {
+            display: flex;
+            gap: 0;
+            padding: 20px 16px;
+            min-height: 240px;
+        }
+        .wb-left {
+            width: 30%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            border-right: 1px solid rgba(255, 255, 255, 0.06);
+        }
+        .wb-left-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .wb-left-icon svg {
+            width: 24px;
+            height: 24px;
+            stroke: #fff;
+            fill: none;
+            stroke-width: 2;
+        }
+        .wb-left-name {
+            font-size: 13px;
+            color: var(--text-sub);
+            text-align: center;
+            line-height: 1.4;
+        }
+        .wb-center {
+            width: 40%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .ring-progress {
+            position: relative;
+            width: 90px;
+            height: 90px;
+        }
+        .ring-progress svg {
+            width: 100%;
+            height: 100%;
+            transform: rotate(-90deg);
+            animation: ring-rotate 6s linear infinite;
+        }
+        @keyframes ring-rotate {
+            0% {
+                transform: rotate(-90deg);
+            }
+            100% {
+                transform: rotate(270deg);
+            }
+        }
+        .ring-progress .ring-bg {
+            stroke: rgba(255, 255, 255, 0.1);
+            stroke-width: 8;
+            fill: none;
+        }
+        .ring-progress .ring-fg {
+            stroke: var(--primary);
+            stroke-width: 8;
+            fill: none;
+            stroke-linecap: round;
+            stroke-dasharray: 251;
+            stroke-dashoffset: 38;
+            transition: stroke-dashoffset 1s;
+        }
+        .ring-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+        .ring-label {
+            font-size: 12px;
+            color: var(--text-light);
+        }
+        .wb-right {
+            width: 30%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 8px;
+            padding-left: 14px;
+            border-left: 1px solid rgba(255, 255, 255, 0.06);
+        }
+        .wb-right-item {
+            display: flex;
+            flex-direction: column;
+        }
+        .wb-right-item .label {
+            font-size: 11px;
+            color: var(--text-light);
+        }
+        .wb-right-item .value {
+            font-size: 13px;
+            color: var(--text-main);
+            font-weight: 600;
+        }
+        /* ============ 核心优势模块 ============ */
+        #section-advantage {
+            background: linear-gradient(180deg, var(--bg) 0%, var(--bg-light) 100%);
+        }
+        .advantage-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+            margin-top: 48px;
+        }
+        .advantage-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius-capsule);
+            padding: 36px 30px;
+            text-align: center;
+            backdrop-filter: blur(12px);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+        .advantage-card::before {
+            content: "";
+            position: absolute;
+            top: -40%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 140px;
+            height: 140px;
+            background: radial-gradient(circle, rgba(108, 92, 231, 0.25), transparent 70%);
+            pointer-events: none;
+        }
+        .advantage-card:hover {
+            transform: translateY(-8px);
+            border-color: var(--primary);
+            box-shadow: var(--shadow-hover);
+        }
+        .advantage-icon {
+            width: 60px;
+            height: 60px;
+            margin: 0 auto 18px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 24px rgba(108, 92, 231, 0.3);
+        }
+        .advantage-icon svg {
+            width: 28px;
+            height: 28px;
+            stroke: #fff;
+            fill: none;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+        .advantage-card h3 {
+            font-size: 19px;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 10px;
+        }
+        .advantage-card p {
+            font-size: 14px;
+            color: var(--text-sub);
+            line-height: 1.7;
+        }
+        /* ============ 精选视频模块 ============ */
+        #section-video {
+            background: var(--bg);
+        }
+        .video-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+            margin-top: 48px;
+        }
+        .video-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius-normal);
+            overflow: hidden;
+            transition: var(--transition);
+            backdrop-filter: blur(8px);
+        }
+        .video-card:hover {
+            transform: translateY(-6px);
+            border-color: var(--primary);
+            box-shadow: var(--shadow-hover);
+        }
+        .video-thumbnail {
+            position: relative;
+            height: 180px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        .video-tag-icon {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(0, 0, 0, 0.55);
+            border-radius: 999px;
+            padding: 4px 10px;
+            font-size: 12px;
+            color: #fff;
+            backdrop-filter: blur(4px);
+        }
+        .video-tag-icon i {
+            font-size: 11px;
+        }
+        .play-btn {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.88);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.3);
+            transition: var(--transition);
+            cursor: pointer;
+        }
+        .play-btn svg {
+            width: 20px;
+            height: 20px;
+            fill: var(--primary);
+            margin-left: 2px;
+        }
+        .play-btn:hover {
+            transform: scale(1.1);
+        }
+        .video-duration {
+            position: absolute;
+            bottom: 10px;
+            right: 12px;
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 8px;
+            padding: 2px 8px;
+            font-size: 12px;
+            color: #fff;
+        }
+        .video-info {
+            padding: 16px 18px 18px;
+        }
+        .video-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-main);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-bottom: 6px;
+        }
+        .video-desc {
+            font-size: 14px;
+            color: var(--text-sub);
+            line-height: 1.6;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            margin-bottom: 12px;
+        }
+        .video-meta {
+            display: flex;
+            gap: 16px;
+            font-size: 13px;
+            color: var(--text-light);
+            margin-bottom: 12px;
+        }
+        .video-meta span {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .video-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .tag-video {
+            background: var(--primary);
+            color: #fff;
+            border-radius: 999px;
+            padding: 3px 10px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        .tag {
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text-sub);
+            border-radius: 999px;
+            padding: 3px 10px;
+            font-size: 12px;
+        }
+        /* ============ 相关资讯模块 ============ */
+        #section-news {
+            background: var(--bg-light);
+        }
+        .news-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-auto-rows: 1fr;
+            gap: 24px;
+            margin-top: 48px;
+        }
+        .news-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius-normal);
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            min-height: 240px;
+            transition: var(--transition);
+            backdrop-filter: blur(8px);
+        }
+        .news-card:hover {
+            transform: translateY(-6px);
+            border-color: var(--primary);
+            box-shadow: var(--shadow-hover);
+        }
+        .news-date {
+            font-size: 13px;
+            color: var(--primary-light);
+            margin-bottom: 12px;
+            font-weight: 500;
+        }
+        .news-title {
+            font-size: 17px;
+            font-weight: 700;
+            color: var(--text-main);
+            line-height: 1.4;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            min-height: 48px;
+            margin-bottom: 10px;
+        }
+        .news-excerpt {
+            font-size: 14px;
+            color: var(--text-sub);
+            line-height: 1.7;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            margin-bottom: 16px;
+            flex: 1;
+        }
+        .news-link {
+            margin-top: auto;
+            font-size: 14px;
+            color: var(--text-light);
+            transition: color 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .news-link:hover {
+            color: var(--primary);
+        }
+        /* ============ FAQ模块 ============ */
+        #section-faq {
+            background: var(--bg);
+        }
+        .faq-list {
+            max-width: 860px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        .faq-item {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius-normal);
+            padding: 24px 28px;
+            transition: var(--transition);
+            backdrop-filter: blur(6px);
+        }
+        .faq-item:hover {
+            border-color: var(--primary);
+            box-shadow: var(--shadow);
+        }
+        .faq-question {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            cursor: pointer;
+            user-select: none;
+        }
+        .faq-question i {
+            color: var(--primary);
+            font-size: 20px;
+            width: 24px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+        .faq-question h3 {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--primary);
+            flex: 1;
+        }
+        .faq-toggle {
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-sub);
+            transition: transform 0.3s;
+            flex-shrink: 0;
+        }
+        .faq-item.active .faq-toggle {
+            transform: rotate(45deg);
+        }
+        .faq-answer {
+            display: none;
+            margin-top: 18px;
+            padding-top: 18px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            font-size: 14px;
+            color: var(--text-sub);
+            line-height: 1.8;
+        }
+        .faq-item.active .faq-answer {
+            display: block;
+        }
+        .faq-answer ul {
+            margin-left: 16px;
+            margin-top: 8px;
+        }
+        .faq-answer li {
+            margin-bottom: 6px;
+            position: relative;
+        }
+        .faq-answer li::before {
+            content: "◆";
+            color: var(--primary);
+            font-size: 10px;
+            position: absolute;
+            left: -16px;
+            top: 7px;
+        }
+        /* ============ 评论留言模块 ============ */
+        #section-comment {
+            background: var(--bg-light);
+        }
+        .comment-container {
+            max-width: var(--content-max);
+            margin: 48px auto 0;
+            padding: 0 24px;
+            display: flex;
+            gap: 32px;
+        }
+        .comment-form-wrap {
+            width: 360px;
+            flex-shrink: 0;
+        }
+        .comment-form-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius-normal);
+            padding: 28px;
+            backdrop-filter: blur(8px);
+            position: sticky;
+            top: calc(var(--nav-height) + 24px);
+        }
+        .comment-form-card input,
+        .comment-form-card textarea {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 14px;
+            padding: 12px 16px;
+            font-size: 14px;
+            color: var(--text-main);
+            margin-bottom: 16px;
+            transition: var(--transition);
+            font-family: inherit;
+        }
+        .comment-form-card input:focus,
+        .comment-form-card textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: rgba(108, 92, 231, 0.08);
+        }
+        .comment-form-card textarea {
+            height: 120px;
+            resize: vertical;
+            line-height: 1.7;
+        }
+        .comment-form-card input::placeholder,
+        .comment-form-card textarea::placeholder {
+            color: var(--text-light);
+        }
+        .comment-submit-btn {
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            border-radius: 999px;
+            padding: 10px 24px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .comment-submit-btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(108, 92, 231, 0.4);
+        }
+        .comment-list-wrap {
+            flex: 1;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius-normal);
+            padding: 28px;
+            backdrop-filter: blur(8px);
+            max-height: 720px;
+            overflow-y: auto;
+            scroll-behavior: smooth;
+        }
+        .comment-list-wrap::-webkit-scrollbar {
+            width: 6px;
+        }
+        .comment-list-wrap::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 6px;
+        }
+        .comment-item {
+            padding: 18px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        .comment-item:last-child {
+            border-bottom: none;
+        }
+        .comment-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+        .comment-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            color: #fff;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+        .comment-name {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+        .comment-time {
+            margin-left: auto;
+            font-size: 12px;
+            color: var(--text-light);
+        }
+        .comment-tag-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+        .comment-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: rgba(255, 255, 255, 0.06);
+            border-radius: 999px;
+            padding: 2px 10px;
+            font-size: 12px;
+            color: var(--text-sub);
+        }
+        .comment-tag i {
+            font-size: 10px;
+            color: var(--primary);
+        }
+        .comment-text {
+            font-size: 14px;
+            color: var(--text-main);
+            line-height: 1.7;
+            margin-bottom: 10px;
+        }
+        .comment-footer {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            font-size: 13px;
+            color: var(--text-light);
+        }
+        .comment-footer .reply-btn {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+        .comment-footer .reply-btn:hover {
+            color: var(--primary);
+        }
+        .comment-footer .like-num,
+        .comment-footer .reply-num {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .comment-list-bottom {
+            text-align: center;
+            padding: 20px 0 8px;
+            color: var(--text-light);
+            font-size: 13px;
+        }
+        .comment-list-bottom i {
+            display: block;
+            margin-top: 4px;
+            animation: arrow-down 1.5s infinite;
+        }
+        @keyframes arrow-down {
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(4px);
+            }
+        }
+        /* ============ 页脚 ============ */
+        .site-footer {
+            background: var(--bg);
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+            padding: 36px 0;
+            text-align: center;
+            position: relative;
+            z-index: 1;
+        }
+        .footer-content {
+            max-width: var(--content-max);
+            margin: 0 auto;
+            padding: 0 24px;
+            font-size: 14px;
+            color: var(--text-light);
+            line-height: 1.9;
+        }
+        .footer-content a {
+            color: var(--text-sub);
+        }
+        .footer-content a:hover {
+            color: var(--primary);
+        }
+        /* ============ 动画 ============ */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeInUp 0.8s ease forwards;
+        }
+        @keyframes fadeInUp {
+            0% {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        /* ============ 响应式 ============ */
+        @media (max-width: 1024px) {
+            .banner-container {
+                flex-direction: column;
+                align-items: center;
+                padding-top: 80px;
+                padding-bottom: 80px;
+                gap: 40px;
+            }
+            .banner {
+                height: auto;
+                min-height: auto;
+            }
+            .banner-left {
+                max-width: 100%;
+                text-align: center;
+            }
+            .banner-left .subtitle {
+                margin-left: auto;
+                margin-right: auto;
+            }
+            .banner-tags,
+            .banner-buttons {
+                justify-content: center;
+            }
+            .banner-right {
+                max-width: 100%;
+                width: 100%;
+            }
+            .desktop-window {
+                max-width: 560px;
+                margin: 0 auto;
+            }
+            .advantage-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .video-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .news-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .comment-container {
+                flex-direction: column;
+            }
+            .comment-form-wrap {
+                width: 100%;
+            }
+            .comment-form-card {
+                position: static;
+            }
+        }
+        @media (max-width: 768px) {
+            .section {
+                padding: 60px 0;
+            }
+            .nav-menu {
+                gap: 16px;
+            }
+            .nav-menu a {
+                font-size: 14px;
+            }
+            .logo-text {
+                font-size: 16px;
+            }
+            .advantage-grid {
+                grid-template-columns: 1fr;
+            }
+            .advantage-card {
+                border-radius: 32px;
+                padding: 28px 22px;
+            }
+            .video-grid {
+                grid-template-columns: 1fr;
+            }
+            .news-grid {
+                grid-template-columns: 1fr;
+            }
+            .faq-item {
+                padding: 18px 16px;
+            }
+            .faq-question h3 {
+                font-size: 14px;
+            }
+            .comment-container {
+                padding: 0 16px;
+            }
+            .comment-list-wrap {
+                max-height: 560px;
+                padding: 16px;
+            }
+            .window-body {
+                flex-direction: row;
+                flex-wrap: wrap;
+                padding: 14px;
+            }
+            .wb-left,
+            .wb-right {
+                width: 100%;
+                border: none;
+                padding: 8px 0;
+                flex-direction: row;
+                justify-content: center;
+                gap: 12px;
+            }
+            .wb-center {
+                width: 100%;
+                padding: 16px 0;
+            }
+            .banner-right {
+                display: none;
+            }
+        }
+        @media (max-width: 480px) {
+            .nav-menu {
+                display: none;
+            }
+            .logo-text {
+                font-size: 15px;
+            }
+            .banner-left h1 {
+                font-size: 28px;
+            }
+            .banner-left .subtitle {
+                font-size: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 粒子动画背景 -->
+    <canvas id="particle-canvas"></canvas>
+    <!-- ====== 固定导航栏 ====== -->
+    <nav class="site-nav" id="siteNav">
+        <div class="nav-container">
+            <div class="logo">
+                <div class="logo-icon">
+                    <svg viewBox="0 0 24 24" stroke="currentColor">
+                        <path d="M8 5v14l11-7z"/>
+                    </svg>
+                </div>
+                <span class="logo-text">17.c.07起草</span>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="#section-home">首页</a></li>
+                <li><a href="#section-advantage">核心优势</a></li>
+                <li><a href="#section-video">精选视频</a></li>
+                <li><a href="#section-news">相关资讯</a></li>
+                <li><a href="#section-faq">常见问题</a></li>
+                <li><a href="#section-comment">评论留言</a></li>
+            </ul>
+        </div>
+    </nav>
+    <!-- ====== 首屏 Banner ====== -->
+    <header class="banner" id="section-home">
+        <div class="banner-container">
+            <div class="banner-left fade-in">
+                <div class="banner-tag">
+                    <span>🔥 AI智能剪辑新体验</span>
+                    <span class="arrow-icon">→</span>
+                </div>
+                <h1>17.c.07起草</h1>
+                <p class="subtitle">
+                    全新一代智能视频创作工具，无论是专业剪辑师还是新手创作者，都能享受流畅高效的剪辑体验。让灵感与创意自由驰骋。
+                </p>
+                <div class="banner-tags">
+                    <span>智能剪辑</span>
+                    <span>4K超清</span>
+                    <span>海量模板</span>
+                    <span>多轨编辑</span>
+                </div>
+                <div class="banner-buttons">
+                    <button class="btn-primary" type="button">
+                        <span>立即下载</span>
+                        <span>↗</span>
+                    </button>
+                    <button class="btn-secondary" type="button">免费试用</button>
+                </div>
+            </div>
+            <div class="banner-right fade-in">
+                <div class="desktop-window">
+                    <div class="window-header">
+                        <div class="window-dots">
+                            <span></span><span></span><span></span>
+                        </div>
+                        <div class="window-address">https://www.gaocao.video</div>
+                    </div>
+                    <div class="window-body">
+                        <div class="wb-left">
+                            <div class="wb-left-icon">
+                                <svg viewBox="0 0 24 24" stroke="currentColor">
+                                    <path d="M8 5v14l11-7z"/>
+                                </svg>
+                            </div>
+                            <span class="wb-left-name">17.c.07起草<br>专业版</span>
+                        </div>
+                        <div class="wb-center">
+                            <div class="ring-progress">
+                                <svg viewBox="0 0 100 100">
+                                    <circle class="ring-bg" cx="50" cy="50" r="40"/>
+                                    <circle class="ring-fg" cx="50" cy="50" r="40"/>
+                                </svg>
+                                <span class="ring-text">85%</span>
+                            </div>
+                            <span class="ring-label">渲染进度</span>
+                        </div>
+                        <div class="wb-right">
+                            <div class="wb-right-item">
+                                <span class="label">分辨率</span>
+                                <span class="value">3840×2160</span>
+                            </div>
+                            <div class="wb-right-item">
+                                <span class="label">帧率</span>
+                                <span class="value">60 fps</span>
+                            </div>
+                            <div class="wb-right-item">
+                                <span class="label">码率</span>
+                                <span class="value">120 Mbps</span>
+                            </div>
+                            <div class="wb-right-item">
+                                <span class="label">时长</span>
+                                <span class="value">03:24</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+    <!-- ====== 核心优势模块 ====== -->
+    <section id="section-advantage" class="section">
+        <div class="container">
+            <div class="section-title fade-in">
+                <h2>为什么选择17.c.07起草？</h2>
+                <p>六大核心优势，让剪辑变得更简单高效</p>
+                <div class="section-divider"></div>
+            </div>
+            <div class="advantage-grid">
+                <div class="advantage-card fade-in">
+                    <div class="advantage-icon">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm1 14h-2v-6h2zm0-8h-2V6h2z"/>
+                        </svg>
+                    </div>
+                    <h3>AI智能剪辑</h3>
+                    <p>采用深度学习算法，自动识别精彩片段与高光时刻，一键生成完美剪辑序列。</p>
+                </div>
+                <div class="advantage-card fade-in">
+                    <div class="advantage-icon">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm-7 15v-4h4v4z"/>
+                        </svg>
+                    </div>
+                    <h3>4K超清导出</h3>
+                    <p>支持最高4K 60fps无损输出，完美保留原始画质，满足多平台高清上传需求。</p>
+                </div>
+                <div class="advantage-card fade-in">
+                    <div class="advantage-icon">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M4 4h16v16H4z"/>
+                            <path d="M9 9h6v6H9z"/>
+                        </svg>
+                    </div>
+                    <h3>海量模板库</h3>
+                    <p>内置2000+热门视频模板，涵盖Vlog、美食、旅行、科技等多种类别，一键套用。</p>
+                </div>
+                <div class="advantage-card fade-in">
+                    <div class="advantage-icon">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M13 2 3 14h9l-1 8 10-12h-9z"/>
+                        </svg>
+                    </div>
+                    <h3>实时预览引擎</h3>
+                    <p>每一帧剪辑效果实时渲染，所见即所得，告别长时间等待缓冲。</p>
+                </div>
+                <div class="advantage-card fade-in">
+                    <div class="advantage-icon">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M3 6h18M3 12h18M3 18h18"/>
+                        </svg>
+                    </div>
+                    <h3>多轨专业编辑</h3>
+                    <p>无限轨道叠加，音频、视频、字幕分离操作，媲美专业级非编工作站。</p>
+                </div>
+                <div class="advantage-card fade-in">
+                    <div class="advantage-icon">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M12 2a10 10 0 0 0 0 20a10 10 0 0 0 0-20zm4 14l-6-3V9"/>
+                        </svg>
+                    </div>
+                    <h3>云端多端协同</h3>
+                    <p>项目自动同步到云端，手机、平板、电脑多端无缝切换，随时随地进行创作。</p>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- ====== 精选视频模块 ====== -->
+    <section id="section-video" class="section">
+        <div class="container">
+            <div class="section-title fade-in">
+                <h2>精选 <span style="color:var(--primary);">视频教程</span> 与灵感</h2>
+                <p>海量实操案例，带你轻松掌握视频编辑技巧</p>
+                <div class="section-divider"></div>
+            </div>
+            <div class="video-grid">
+                <!-- 视频卡片 1 -->
+                <div class="video-card fade-in">
+                    <div class="video-thumbnail" style="background:linear-gradient(135deg,#667eea,#764ba2);">
+                        <div class="video-tag-icon"><span>🎬</span><span>教程</span></div>
+                        <div class="play-btn">
+                            <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                        </div>
+                        <span class="video-duration">12:45</span>
+                    </div>
+                    <div class="video-info">
+                        <h3 class="video-title">17.c.07起草新手入门必学</h3>
+                        <p class="video-desc">从零开始认识界面布局与基础工具，快速上手剪辑流程。</p>
+                        <div class="video-meta">
+                            <span>▶ 32.5万播放</span>
+                            <span>❤ 2.1万点赞</span>
+                        </div>
+                        <div class="video-tags">
+                            <span class="tag-video">新手</span>
+                            <span class="tag">入门</span>
+                            <span class="tag">基础</span>
+                        </div>
+                    </div>
+                </div>
+                <!-- 视频卡片 2 -->
+                <div class="video-card fade-in">
+                    <div class="video-thumbnail" style="background:linear-gradient(135deg,#f093fb,#f5576c);">
+                        <div class="video-tag-icon"><span>🤖</span><span>AI</span></div>
+                        <div class="play-btn">
+                            <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                        </div>
+                        <span class="video-duration">08:30</span>
+                    </div>
+                    <div class="video-info">
+                        <h3 class="video-title">AI智能剪辑黑科技全解析</h3>
+                        <p class="video-desc">深度体验AI自动识别精彩镜头，彻底解放你的双手。</p>
+                        <div class="video-meta">
+                            <span>▶ 18.2万播放</span>
+                            <span>❤ 1.5万点赞</span>
+                        </div>
+                        <div class="video-tags">
+                            <span class="tag-video">AI</span>
+                            <span class="tag">黑科技</span>
+                            <span class="tag">效率</span>
+                        </div>
+                    </div>
+                </div>
+                <!-- 视频卡片 3 -->
+                <div class="video-card fade-in">
+                    <div class="video-thumbnail" style="background:linear-gradient(135deg,#4facfe,#00f2fe);">
+                        <div class="video-tag-icon"><span>🎨</span><span>调色</span></div>
+                        <div class="play-btn">
+                            <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                        </div>
+                        <span class="video-duration">15:20</span>
+                    </div>
+                    <div class="video-info">
+                        <h3 class="video-title">4K调色实战技巧：从青橙到日系</h3>
+                        <p class="video-desc">掌握LUT调色与曲线工具，让你的画面秒变电影质感。</p>
+                        <div class="video-meta">
+                            <span>▶ 25.7万播放</span>
+                            <span>❤ 3.2万点赞</span>
+                        </div>
+                        <div class="video-tags">
+                            <span class="tag-video">4K</span>
+                            <span class="tag">调色</span>
+                            <span class="tag">LUT</span>
+                        </div>
+                    </div>
+                </div>
+                <!-- 视频卡片 4 -->
+                <div class="video-card fade-in">
+                    <div class="video-thumbnail" style="background:linear-gradient(135deg,#ff9a9e,#fad0c4);">
+                        <div class="video-tag-icon"><span>✨</span><span>转场</span></div>
+                        <div class="play-btn">
+                            <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                        </div>
+                        <span class="video-duration">06:58</span>
+                    </div>
+                    <div class="video-info">
+                        <h3 class="video-title">创意转场特效制作终极指南</h3>
+                        <p class="video-desc">抖动转场、遮罩转场、光效转场一次全学会。</p>
+                        <div class="video-meta">
+                            <span>▶ 12.1万播放</span>
+                            <span>❤ 8.9千点赞</span>
+                        </div>
+                        <div class="video-tags">
+                            <span class="tag-video">特效</span>
+                            <span class="tag">转场</span>
+                            <span class="tag">创意</span>
+                        </div>
+                    </div>
+                </div>
+                <!-- 视频卡片 5 -->
+                <div class="video-card fade-in">
+                    <div class="video-thumbnail" style="background:linear-gradient(135deg,#a18cd1,#fbc2eb);">
+                        <div class="video-tag-icon"><span>🚀</span><span>速成</span></div>
+                        <div class="play-btn">
+                            <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                        </div>
+                        <span class="video-duration">10:15</span>
+                    </div>
+                    <div class="video-info">
+                        <h3 class="video-title">短视频快速创作：5分钟上手</h3>
+                        <p class="video-desc">释放创造力，利用模板与AI快速完成日更短视频。</p>
+                        <div class="video-meta">
+                            <span>▶ 40.3万播放</span>
+                            <span>❤ 5.4万点赞</span>
+                        </div>
+                        <div class="video-tags">
+                            <span class="tag-video">短视频</span>
+                            <span class="tag">模板</span>
+                            <span class="tag">效率</span>
+                        </div>
+                    </div>
+                </div>
+                <!-- 视频卡片 6 -->
+                <div class="video-card fade-in">
+                    <div class="video-thumbnail" style="background:linear-gradient(135deg,#c471f5,#fa71cd);">
+                        <div class="video-tag-icon"><span>🎵</span><span>音频</span></div>
+                        <div class="play-btn">
+                            <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                        </div>
+                        <span class="video-duration">09:40</span>
+                    </div>
+                    <div class="video-info">
+                        <h3 class="video-title">多轨音频同步编辑实用技巧</h3>
+                        <p class="video-desc">对白、配乐、同期声分离处理，混音质感直线提升。</p>
+                        <div class="video-meta">
+                            <span>▶ 9.6万播放</span>
+                            <span>❤ 7.2千点赞</span>
+                        </div>
+                        <div class="video-tags">
+                            <span class="tag-video">音频</span>
+                            <span class="tag">多轨</span>
+                            <span class="tag">混音</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- ====== 相关资讯模块 ====== -->
+    <section id="section-news" class="section">
+        <div class="container">
+            <div class="section-title fade-in">
+                <h2>相关资讯</h2>
+                <p>追踪行业前沿，深度解读视频创作生态</p>
+                <div class="section-divider"></div>
+            </div>
+            <div class="news-grid">
+                <article class="news-card fade-in">
+                    <div class="news-date">2026-03-18</div>
+                    <h3 class="news-title">短视频创作迎来AI革命，智能编辑工具前景可期</h3>
+                    <p class="news-excerpt">随着人工智能技术的快速迭代，视频剪辑工具正从自动化走向智能化，开创内容生产新纪元。</p>
+                    <a href="#" class="news-link">查看详情 →</a>
+                </article>
+                <article class="news-card fade-in">
+                    <div class="news-date">2026-02-28</div>
+                    <h3 class="news-title">从桌面到移动端：视频编辑器的跨平台突围战</h3>
+                    <p class="news-excerpt">多端协同已成为行业标配，创作者在通勤路上也能随时修改项目工程。</p>
+                    <a href="#" class="news-link">查看详情 →</a>
+                </article>
+                <article class="news-card fade-in">
+                    <div class="news-date">2026-02-10</div>
+                    <h3 class="news-title">掌握这些剪辑技巧，你的视频效率提升200%</h3>
+                    <p class="news-excerpt">时间线整理、快捷键映射、素材预分类等实用心法，助你告别加班剪辑。</p>
+                    <a href="#" class="news-link">查看详情 →</a>
+                </article>
+                <article class="news-card fade-in">
+                    <div class="news-date">2026-01-20</div>
+                    <h3 class="news-title">4K超高清视频处理全流程实战详解</h3>
+                    <p class="news-excerpt">从拍摄参数到后期输出，一站式解析高分辨率内容生产的技术要点。</p>
+                    <a href="#" class="news-link">查看详情 →</a>
+                </article>
+                <article class="news-card fade-in">
+                    <div class="news-date">2026-01-05</div>
+                    <h3 class="news-title">专业剪辑师必备的影像叙事素养</h3>
+                    <p class="news-excerpt">剪辑不仅是技能，更是表达的艺术。学会用镜头讲好一个故事至关重要。</p>
+                    <a href="#" class="news-link">查看详情 →</a>
+                </article>
+                <article class="news-card fade-in">
+                    <div class="news-date">2025-12-22</div>
+                    <h3 class="news-title">视频模板如何选？资深创作者的推荐清单</h3>
+                    <p class="news-excerpt">模板不在多在精，选对风格与节奏是快速产出的关键逻辑。</p>
+                    <a href="#" class="news-link">查看详情 →</a>
+                </article>
+            </div>
+        </div>
+    </section>
+    <!-- ====== 常见问题FAQ模块 ====== -->
+    <section id="section-faq" class="section">
+        <div class="container">
+            <div class="section-title fade-in">
+                <h2>常见问题</h2>
+                <p>关于视频编辑与影视制作的冷知识</p>
+                <div class="section-divider"></div>
+            </div>
+            <div class="faq-list">
+                <div class="faq-item active fade-in">
+                    <div class="faq-question" data-target="faq1">
+                        <i class="fa-solid fa-clapperboard"></i>
+                        <h3>电影《2001太空漫游》的剪辑手法为何被称为影史里程碑？</h3>
+                        <span class="faq-toggle">+</span>
+                    </div>
+                    <div class="faq-answer" id="faq1">
+                        <ul>
+                            <li>由导演斯坦利·库布里克与剪辑师雷·洛夫乔伊共同完成，剪辑周期超过一年。</li>
+                            <li>开创了「匹配剪辑」的经典范式，猿人抛骨到太空船的转场至今为人称道。</li>
+                            <li>大量采用古典音乐作为剪辑节奏参照，打破了传统电影配乐模式。</li>
+                            <li>影片在1968年上映时，这种非线性的叙事剪辑结构远超时代认知。</li>
+                            <li>直接影响后来《星际穿越》《最后的日子》等无数科幻片的剪辑思路。</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="faq-item fade-in">
+                    <div class="faq-question" data-target="faq2">
+                        <i class="fa-solid fa-film"></i>
+                        <h3>《疯狂的石头》多线叙事剪辑风格为何深受观众喜爱？</h3>
+                        <span class="faq-toggle">+</span>
+                    </div>
+                    <div class="faq-answer" id="faq2">
+                        <ul>
+                            <li>导演宁浩采用三线交错的叙事结构，通过快速剪辑制造强烈的黑色幽默感。</li>
+                            <li>大量使用跳切与插入字幕卡，增强节奏感的同时强化戏谑氛围。</li>
+                            <li>剪辑师杜媛通过节奏控制，让多线叙事在最后汇聚时产生爆发式笑点。</li>
+                            <li>该片以300万低成本斩获2500万票房，重新激活了国产喜剧片的市场信心。</li>
+                            <li>片尾「国际大盗」与「本地高手」的追逐蒙太奇段落被影迷反复研究。</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="faq-item fade-in">
+                    <div class="faq-question" data-target="faq3">
+                        <i class="fa-solid fa-tv"></i>
+                        <h3>《楚门的世界》如何通过剪辑营造「真人秀」纪实感？</h3>
+                        <span class="faq-toggle">+</span>
+                    </div>
+                    <div class="faq-answer" id="faq3">
+                        <ul>
+                            <li>导演彼得·威尔让摄影机始终停留在「监控视角」，大量使用变焦与推拉镜头。</li>
+                            <li>剪辑师采用伪直播式的硬切切换，模拟真实电视导播的控制台操作。</li>
+                            <li>影片中隐藏摄像头的构图（如车内对谈）强化了被窥视的焦虑感。</li>
+                            <li>片尾楚门撞向墙壁的一刻，镜头快速切换配合音乐戛然而止，冲击力极强。</li>
+                            <li>这种拍摄与剪辑手法后来在《黑镜》等剧集中被广泛模仿。</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="faq-item fade-in">
+                    <div class="faq-question" data-target="faq4">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        <h3>4K修复技术对经典动画《大闹天宫》重映有何意义？</h3>
+                        <span class="faq-toggle">+</span>
+                    </div>
+                    <div class="faq-answer" id="faq4">
+                        <ul>
+                            <li>原片胶片因年代久远存在褪色与划痕，4K逐帧修复最大程度还原了原始色彩。</li>
+                            <li>修复团队参考了完好原始拷贝与主创手稿，确保颜色精准不偏移。</li>
+                            <li>2022年修复版重映让新一代观众在IMAX银幕上感受到中国动画的巅峰美学。</li>
+                            <li>该工程由上海美术电影制片厂与多家机构合作完成，耗时近一年。</li>
+                            <li>修复版推动了更多国产老电影走向高清重映，形成良好的修复生态。</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="faq-item fade-in">
+                    <div class="faq-question" data-target="faq5">
+                        <i class="fa-solid fa-knight"></i>
+                        <h3>《权力的游戏》「私生子之战」片段为何被称为剪辑典范？</h3>
+                        <span class="faq-toggle">+</span>
+                    </div>
+                    <div class="faq-answer" id="faq5">
+                        <ul>
+                            <li>该片段由导演明格尔·萨普什尼克与剪辑师蒂姆·波特共同完成，拍摄耗时25天。</li>
+                            <li>骑士被长矛刺穿的「单镜头」运用了极其复杂的隐形剪辑，让观众惊叹不已。</li>
+                            <li>使用等宽长焦镜头拍摄，配合远近距离调度营造窒息般的战场压迫感。</li>
+                            <li>音频剪辑中的马匹嘶鸣与刀剑碰撞声经过了超过80层声音素材的混合。</li>
+                            <li>这场戏被视为「战斗场面剪辑」的教科书级案例，B站上有超40万解析视频。</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="faq-item fade-in">
+                    <div class="faq-question" data-target="faq6">
+                        <i class="fa-solid fa-chess-queen"></i>
+                        <h3>电影《让子弹飞》中哪些剪辑细节值得反复回味？</h3>
+                        <span class="faq-toggle">+</span>
+                    </div>
+                    <div class="faq-answer" id="faq6">
+                        <ul>
+                            <li>开篇马拉火车的段落，用低机位跟拍与快速剪接强烈烘托出荒诞感。</li>
+                            <li>「鸿门宴」那场戏，三人对坐时的正反打剪辑节奏精准拿捏权力博弈。</li>
+                            <li>张麻子与黄四郎在铁门两侧的对话，利用门框分割构图制造二元对立。</li>
+                            <li>片尾发哥角色从城门走出的长镜头，实际上是多个隐藏剪辑的拼接。</li>
+                            <li>导演姜文亲自参与剪辑，将大量即兴台词压入有限时长而整体不显拖沓。</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- ====== 评论留言模块 ====== -->
+    <section id="section-comment" class="section">
+        <div class="container">
+            <div class="section-title fade-in">
+                <h2>评论留言</h2>
+                <p>看看大家怎么说，也欢迎留下你的声音</p>
+                <div class="section-divider"></div>
+            </div>
+            <div class="comment-container">
+                <!-- 左侧表单 -->
+                <div class="comment-form-wrap fade-in">
+                    <div class="comment-form-card">
+                        <input type="text" placeholder="你的昵称" maxlength="12" id="commentName">
+                        <textarea placeholder="写下你对本站剧集、功能的看法与建议..." id="commentText"></textarea>
+                        <button class="comment-submit-btn" type="button" id="commentSubmit">
+                            <span>↑</span> 发布留言
+                        </button>
+                    </div>
+                </div>
+                <!-- 右侧评论列表 -->
+                <div class="comment-list-wrap fade-in" id="commentList">
+                    <!-- 动态渲染 -->
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- ====== 页脚版权 ====== -->
+    <footer class="site-footer">
+        <div class="footer-content">
+            <p>© 2026 17.c.07起草 版权所有 · <a href="#">隐私政策</a> · <a href="#">用户协议</a> · <a href="#">关于我们</a></p>
+            <p style="margin-top:8px;">本站所有资源仅供学习交流使用，如有侵犯您的权益，请及时联系我们处理。</p>
+        </div>
+    </footer>
+    <!-- ====== JSON-LD 结构化数据 ====== -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [{
+            "@type": "Question",
+            "name": "电影《2001太空漫游》的剪辑手法为何被称为影史里程碑？",
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "由导演斯坦利·库布里克与剪辑师雷·洛夫乔伊共同完成，开创了匹配剪辑的范式，采用古典音乐作为剪辑节奏参照，非线性叙事远超时代。"
+            }
+        }, {
+            "@type": "Question",
+            "name": "《疯狂的石头》多线叙事剪辑风格为何深受观众喜爱？",
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "导演宁浩采用三线交错叙事，通过快速剪辑制造黑色幽默，跳切与字幕卡强化戏谑氛围，多线汇聚时产生爆发笑点。"
+            }
+        }, {
+            "@type": "Question",
+            "name": "《楚门的世界》如何通过剪辑营造真人秀纪实感？",
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "导演让摄影机保持监控视角，剪辑师使用伪直播式硬切，隐藏摄像头构图强化被窥视焦虑感，结尾冲击力极强。"
+            }
+        }, {
+            "@type": "Question",
+            "name": "4K修复技术对经典动画《大闹天宫》重映有何意义？",
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "逐帧修复还原原始色彩，参考主创手稿确保准确，修复版让新观众在IMAX感受巅峰美学，推动国产老电影修复生态。"
+            }
+        }, {
+            "@type": "Question",
+            "name": "《权力的游戏》私生子之战片段为何被称为剪辑典范？",
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "隐形剪辑单镜头，等宽长焦拍摄，音频超80层声音素材混合，被视为战场场面剪辑教科书级案例。"
+            }
+        }, {
+            "@type": "Question",
+            "name": "电影《让子弹飞》中哪些剪辑细节值得反复回味？",
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "开篇快剪营造荒诞感，鸿门宴正反打拿捏权力博弈，铁门分割构图制造二元对立，片尾长镜头隐藏多个剪辑拼接。"
+            }
+        }]
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "VideoObject",
+        "name": "17.c.07起草精选视频教程",
+        "description": "涵盖从入门到进阶的视频编辑教程，包括AI智能剪辑、4K调色、创意转场、多轨音频等实用技巧。",
+        "thumbnailUrl": [
+            "https://www.gaocao.video/video-thumb-1.jpg",
+            "https://www.gaocao.video/video-thumb-2.jpg"
+        ],
+        "uploadDate": "2026-03-20T10:00:00+08:00",
+        "duration": "PT45M30S",
+        "interactionStatistic": {
+            "@type": "InteractionCounter",
+            "interactionType": { "@type": "WatchAction" },
+            "userInteractionCount": 1385000
+        }
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "headline": "短视频创作迎来AI革命，智能编辑工具前景可期",
+        "description": "随着人工智能技术的快速迭代，视频剪辑工具正从自动化走向智能化，开创内容生产新纪元。",
+        "image": "https://www.gaocao.video/news-1.jpg",
+        "datePublished": "2026-03-18",
+        "author": {
+            "@type": "Organization",
+            "name": "17.c.07起草"
+        }
+    }
+    </script>
+    <!-- ====== 页面 JavaScript ====== -->
+    <script>
+        // ================= 粒子背景 =================
+        (function() {
+            const canvas = document.getElementById('particle-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            let particles = [];
+            const colors = ['#6C5CE7', '#A29BFE', '#FD79A8', '#ffffff'];
+            function resize() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+            window.addEventListener('resize', resize);
+            resize();
+            const particleCount = window.innerWidth < 768 ? 40 : 80;
+            for (let i = 0; i < particleCount; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    vx: (Math.random() - 0.5) * 0.4,
+                    vy: (Math.random() - 0.5) * 0.4,
+                    radius: Math.random() * 2.5 + 1,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    alpha: Math.random() * 0.4 + 0.1
+                });
+            }
+            function draw() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                particles.forEach(p => {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    if (p.x < 0 || p.x > canvas.width) p.vx *= -1;
+                    if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                    ctx.fillStyle = p.color;
+                    ctx.globalAlpha = p.alpha;
+                    ctx.fill();
+                });
+                ctx.globalAlpha = 1;
+                requestAnimationFrame(draw);
+            }
+            draw();
+        })();
+        // ================= FAQ 手风琴 =================
+        (function() {
+            const items = document.querySelectorAll('.faq-item');
+            if (items.length) {
+                items.forEach(item => {
+                    const question = item.querySelector('.faq-question');
+                    question.addEventListener('click', function() {
+                        const isActive = item.classList.contains('active');
+                        // 折叠所有
+                        items.forEach(i => i.classList.remove('active'));
+                        // 若本身未激活，则展开当前
+                        if (!isActive) item.classList.add('active');
+                    });
+                });
+            }
+        })();
+        // ================= 评论动态生成 =================
+        (function() {
+            const list = document.getElementById('commentList');
+            if (!list) return;
+            const nickNames = [
+                '剪辑小菜鸟', '片场打工人', '追剧狂魔小鹿', '光影旅人', '蒙太奇大师',
+                '胶片控阿伦', '夜航剪辑机', '像素观察者', '慢放人生', '镜子里的人',
+                '反转剧爱好者', '深海放映员', '吸猫剧评君', '快进星人', '无声的告白',
+                '影像收集者', '导演的猫', '剧本猎手', '大幕启明星', '闪回侦探',
+                '侧拍师小林', '滤镜收藏家', '声画不同步', '剧情猎豹', '新晋up主',
+                '资深看客', '片尾彩蛋君', '光线猎人', '剪辑台学徒', '镜头诗人',
+                '时间线指挥官', '磁盘空间不足', '调色板上的猫', '影视杂谈客', '硬核追剧人',
+                '帧帧计较', '幕前幕后', '银幕幽灵', '压缩技师', '风之子剪辑',
+                '灵光一现', '秒表记录员', '声优杀手', '视觉动物九九', '空镜头收集者',
+                '隐藏字幕组', '卡点狂人', '午夜放映室', '催更小队队长', '剧情解码者'
+            ];
+            const commentTexts = [
+                '这个剪辑软件也太顺手了吧，昨晚通宵剪完一条片子居然不卡！',
+                '更新后的AI识别片段功能好准，精彩瞬间都被抓出来了，点赞。',
+                '希望手机端的速度再快点，现在导入大视频还是会有点等待。',
+                '4K导出画质真的绝了，跟原片几乎没区别，上传B站效果拉满。',
+                '用了两周，感觉我的剪辑效率至少提高了三倍，强烈推荐！',
+                '转场模板都很好看，就是数量如果能再多一点就完美了。',
+                '多轨编辑很顺滑，终于可以同时搞定配音和BGM了。',
+                '调色功能虽然不如达芬奇专业，但对日常足够用了。',
+                '官方的教程视频拍得很用心，跟着学一遍就上手了。',
+                '催更！想要更多动画IP联名模板哈哈哈哈。',
+                '第一次用就能快速导出，对新手太友好了，好开心。',
+                '字幕自动识别有时会有错别字，希望能增加手动校对提示。',
+                '喜欢这个软件的音频处理，降噪效果比我预想中好很多。',
+                '用高cao剪了个家庭vlog，爸妈看完都夸有电影感。',
+                '希望加强云同步功能，我碎片时间习惯用手机改一点。',
+                '动画类的模板有点少，想要更多Q版风格，跪求。',
+                '智能自动剪辑这个功能是黑科技吧！！太神了。',
+                'UI设计很高级，用起来心情都变好。',
+                '有些字体无法预览，渲染出来才发现不对，建议改进。',
+                '追剧人的福音！可以自己剪混剪了，素材库很丰富。',
+                '导出速度比我旧电脑快多了，应该是优化过。',
+                '帧率设置很全面，用于不同平台都有对应预设。',
+                '希望增加更多云盘存储渠道，比如OneDrive。',
+                '第一次做视频就拿了校园比赛一等奖，感谢这款工具。',
+                '客服响应很快，有次深夜问问题都秒回，感动。',
+                '音效库如果能再丰富一些就非常完美了。',
+                '高cao的视频教程很详细，小白完全能看懂。',
+                '批量处理视频封面的功能很实用，省了不少时间。',
+                '希望手机版也能有完全相同的多轨功能。',
+                '主题色可以自己定制，这一点很懂年轻人的心。',
+                '最近用来剪一个追星混剪，效果太惊艳了。',
+                '感觉PR的市场份额要被抢走不少了哈哈。',
+                '版权音乐库够良心，很多优质素材可以免费商用。',
+                '素材拖拽特别顺手，响应很灵敏。',
+                '偶尔会有闪退，但自动保存很及时没丢过项目。',
+                '希望早日支持导出ProRes，接剪映会更方便。',
+                '这个社区氛围太好了，很多大佬分享预设。',
+                '用了三天就离不开，已经安利给全宿舍了。',
+                '调色节点再多加几个轨道就好了。',
+                '希望可以增加竖屏快捷编辑模式，方便抖音。',
+                '剪长视频时时间线的流畅度还得再优化下。',
+                '非常喜欢自动节拍卡点功能，太适合短视频了。',
+                '高cao的AI真是个宝藏，还能自动匹配转场。',
+                '分镜头脚本功能让我这种编剧也能自己做了。',
+                '最近更新后的渲染提速，我肉眼可见的快了。',
+                '希望增加更多可用的文字花字模板。',
+                '用高cao给同学剪的毕业视频，大家都哭了，感谢。',
+                '素材库的版权素材很全，外出拍摄量都变少了。',
+                '期待支持8K的一天哈哈哈，不过当前4K够了。',
+                '整体体验下来，已经替代了我原来的移动端编辑器。'
+            ];
+            const tagPool = ['热议', '理性', '热门', '观点', '精彩', '讨论', '催更', '好评'];
+            const tagIcons = ['💬', '🧠', '🔥', '✍️', '✨', '💭', '⏳', '👍'];
+            // 生成50条评论数据
+            const now = Date.now();
+            const dayMs = 24 * 60 * 60 * 1000;
+            const comments = [];
+            for (let i = 0; i < 50; i++) {
+                const daysAgo = Math.floor(Math.random() * 30);
+                const minutesOffset = Math.floor(Math.random() * 1440);
+                const timestamp = now - daysAgo * dayMs - minutesOffset * 60000;
+                const date = new Date(timestamp);
+                const pad = n => String(n).padStart(2, '0');
+                const dateStr = `${date.getFullYear()}-${pad(date.getMonth()+1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
+                const tagIdx = Math.floor(Math.random() * tagPool.length);
+                const nickname = nickNames[i];
+                const avatarChar = nickname.charAt(0);
+                const content = commentTexts[i];
+                const likes = Math.floor(Math.random() * 1000);
+                const replies = Math.floor(Math.random() * 50);
+                comments.push({
+                    nick: nickname,
+                    avatar: avatarChar,
+                    time: dateStr,
+                    tag: tagPool[tagIdx],
+                    tagIcon: tagIcons[tagIdx],
+                    content: content,
+                    likes: likes,
+                    replies: replies
+                });
+            }
+            // 按时间降序排列
+            comments.sort((a, b) => new Date(b.time) - new Date(a.time));
+            // 渲染
+            let html = '';
+            comments.forEach((c, idx) => {
+                html += `
+                    <div class="comment-item">
+                        <div class="comment-header">
+                            <div class="comment-avatar">${c.avatar}</div>
+                            <span class="comment-name">${c.nick}</span>
+                            <span class="comment-time">${c.time}</span>
+                        </div>
+                        <div class="comment-tag-row">
+                            <span class="comment-tag"><i class="fa-solid ${tagIconClass(c.tag)}"></i>${c.tag}</span>
+                        </div>
+                        <p class="comment-text">${c.content}</p>
+                        <div class="comment-footer">
+                            <span class="reply-btn">↩ 回复</span>
+                            <span class="like-num">♥ ${c.likes}</span>
+                            <span class="reply-num">💬 ${c.replies}</span>
+                        </div>
+                    </div>`;
+            });
+            function tagIconClass(tag) {
+                const map = {
+                    '热议': 'fa-fire',
+                    '理性': 'fa-scale-balanced',
+                    '热门': 'fa-arrow-trend-up',
+                    '观点': 'fa-lightbulb',
+                    '精彩': 'fa-star',
+                    '讨论': 'fa-comments',
+                    '催更': 'fa-hourglass-half',
+                    '好评': 'fa-thumbs-up'
+                };
+                return map[tag] || 'fa-tag';
+            }
+            html += `<div class="comment-list-bottom">向下滑动查看更多留言<i>↓</i></div>`;
+            list.innerHTML = html;
+        })();
+        // ================= 评论提交逻辑 =================
+        (function() {
+            const btn = document.getElementById('commentSubmit');
+            const nameInput = document.getElementById('commentName');
+            const textInput = document.getElementById('commentText');
+            if (btn) {
+                btn.addEventListener('click', function() {
+                    const name = nameInput.value.trim();
+                    const text = textInput.value.trim();
+                    if (!name) { alert('请填写昵称'); return; }
+                    if (!text) { alert('请填写留言内容'); return; }
+                    const now = new Date();
+                    const pad = n => String(n).padStart(2, '0');
+                    const dateStr = `${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+                    const list = document.getElementById('commentList');
+                    const first = list.querySelector('.comment-item');
+                    const item = document.createElement('div');
+                    item.className = 'comment-item';
+                    item.innerHTML = `
+                        <div class="comment-header">
+                            <div class="comment-avatar">${name.charAt(0)}</div>
+                            <span class="comment-name">${name}</span>
+                            <span class="comment-time">${dateStr}</span>
+                        </div>
+                        <div class="comment-tag-row">
+                            <span class="comment-tag"><i class="fa-solid fa-comment"></i>新留言</span>
+                        </div>
+                        <p class="comment-text">${text}</p>
+                        <div class="comment-footer">
+                            <span class="reply-btn">↩ 回复</span>
+                            <span class="like-num">♥ 0</span>
+                            <span class="reply-num">💬 0</span>
+                        </div>`;
+                    list.insertBefore(item, first);
+                    nameInput.value = '';
+                    textInput.value = '';
+                });
+            }
+        })();
+        // ================= 导航栏滚动效果 =================
+        (function() {
+            const nav = document.querySelector('.site-nav');
+            let lastScroll = 0;
+            window.addEventListener('scroll', () => {
+                const y = window.scrollY;
+                if (y > 200) {
+                    nav.style.boxShadow = '0 4px 30px rgba(0,0,0,0.4)';
+                } else {
+                    nav.style.boxShadow = 'none';
+                }
+                lastScroll = y;
+            });
+        })();
+    </script>
+    <!-- Font Awesome 图标库（用于FAQ和评论模块图标） -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</body>
+</html>
